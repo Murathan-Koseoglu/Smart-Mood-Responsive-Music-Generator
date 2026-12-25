@@ -1,102 +1,83 @@
 # Smart Mood-Responsive Music Generator
 
-**Python · Natural Language Processing · Computer Vision · Multimodal Interaction · Desktop GUI**
+[![tests](https://github.com/Murathan-Koseoglu/Smart-Mood-Responsive-Music-Generator/actions/workflows/tests.yml/badge.svg)](https://github.com/Murathan-Koseoglu/Smart-Mood-Responsive-Music-Generator/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A Python desktop application that selects music playlists based on mood information provided through **text, speech, facial expressions, or manual selection**. The application combines rule-based text classification, sentiment analysis, a pretrained facial-expression recognition library, speech transcription, and an interactive music player.
+**MoodyTunes** is a desktop app that plays music to match your mood. Describe how you feel in your own
+words, say it aloud, look into the webcam or pick a mood yourself. The app maps the input to one of seven
+moods and plays a matching YouTube playlist. It selects existing music and does not compose new songs.
 
-## Project Overview
+![MoodyTunes after analyzing the text "I'm exausted after a long week"](docs/screenshot.png)
 
-Music preferences can vary with a listener's current mood. This project explores a multimodal human–computer interaction workflow in which different input methods lead to a common set of mood categories and corresponding YouTube playlists.
-
-The application, presented in the interface as **MoodyTunes**, supports seven playlist categories: **happy, sad, angry, calm, anxious, tired, and neutral**. Playlist selection is rule-based; the application does **not** train a custom machine-learning model or generate new music.
-
-## Core Features
-
-| Component | Implementation |
-| --- | --- |
-| **Text mood classification** | Corrects text with TextBlob, checks mood keywords and approximate matches using `difflib`, then falls back to sentiment polarity when needed. |
-| **Speech-based mood input** | Captures microphone audio with SpeechRecognition, requests transcription via Google's speech recognition service, and applies the text classifier. |
-| **Facial-expression input** | Reads webcam frames with OpenCV and uses the pretrained FER detector (`mtcnn=True`) to map a detected expression to a supported playlist category. |
-| **Manual mood selection** | Provides a dropdown for direct selection of any of the seven available moods. |
-| **Music playback** | Retrieves tracks from predefined YouTube playlists with `yt-dlp` and plays audio through VLC bindings. |
-| **Desktop interface** | Uses CustomTkinter for mood input, a scrollable song list, playback controls, and a progress slider. |
-| **Background processing** | Uses Python threads for tasks such as mood detection, transcription, and playback progress updates. |
-
-## Mood-Selection Logic
+## How it works
 
 ```mermaid
-flowchart TD
-    A[Choose input method] --> B{Input type}
-    B --> C[Typed text]
-    B --> D[Spoken text]
-    B --> E[Webcam frame]
-    B --> F[Manual mood]
-    D --> G[Speech transcription]
-    G --> H[Text classification]
-    C --> H
-    H --> I[Keyword or fuzzy matching]
-    I --> J{Mood detected?}
-    J -->|No| K[TextBlob sentiment fallback]
-    J -->|Yes| L[Selected mood]
-    K --> L
-    E --> M[Pretrained FER detection]
-    M --> L
-    F --> L
-    L --> N[Matching YouTube playlist]
-    N --> O[Audio playback with VLC]
+flowchart LR
+    T[Text] --> C[Mood from text]
+    S[Speech] -->|Google speech recognition| C
+    W[Webcam] -->|pretrained FER model| M
+    H[Manual choice] --> M
+    C --> M{One of<br/>7 moods}
+    M --> P[YouTube playlist<br/>via yt-dlp] --> V[Playback<br/>via VLC]
 ```
 
-For text and transcribed speech, recognized mood keywords take priority. If no close keyword match is found, sentiment polarity classifies the input as **happy, sad, or neutral**. Facial-expression predictions are mapped to the application's available moods; they are not independent measurements of a person's internal emotional state.
+Text is classified in three steps, and the first one that gives a result wins:
 
-## Engineering Skills Demonstrated
+1. **Keywords**, including phrases such as "burned out". Negation is taken into account.
+2. **Misspelled keywords.** Only words missing from the dictionary are corrected, so "exausted" becomes
+   *exhausted*, but "made" is not mistaken for *mad*.
+3. **Sentiment** of the whole text, using TextBlob.
 
-- **Python application development:** object-oriented programming, callbacks, and modular functions.
-- **Natural language processing:** spelling correction, keyword-based classification, fuzzy matching, and sentiment analysis.
-- **Computer vision integration:** webcam capture and inference with a pretrained facial-expression recognition package.
-- **Speech processing:** microphone input, speech-to-text integration, and reuse of the text-classification pipeline.
-- **GUI development:** interactive CustomTkinter components, dynamic labels, and audio playback controls.
-- **Third-party integration:** YouTube metadata extraction with `yt-dlp` and audio playback with VLC.
-- **Concurrent programming:** background worker threads for blocking operations.
-
-## Technology Stack
-
-| Area | Technology |
+| Input | Mood |
 | --- | --- |
-| Programming language | Python 3.10 (original project recommendation) |
-| Desktop interface | CustomTkinter |
-| Text analysis | TextBlob, `difflib` |
-| Webcam and facial expressions | OpenCV, FER (pretrained detector) |
-| Speech-to-text | SpeechRecognition, PyAudio, Google's recognition service |
-| Media integration | `yt-dlp`, python-vlc, VLC Media Player |
-| Concurrency | `threading` |
+| I am exausted | tired |
+| I'm not happy | sad |
+| I'm not angry, just tired | tired |
+| This is a wonderful day | happy |
 
-## Running the Application
+The window stays responsive because playlists, streams, speech and webcam run on background threads. They
+report through a queue, and only the main thread touches the interface and the player. If you change your
+mind while a playlist is loading, the outdated result is dropped.
 
-The project was documented for **Python 3.10.11**. A compatible VLC Media Player installation and an internet connection are required for music playback. Webcam and microphone access are necessary only for their respective input modes.
+## Install and run
 
-Install the Python dependencies:
+You need Python 3.10 or newer, an internet connection and [VLC Media Player](https://www.videolan.org/vlc/).
 
 ```bash
+git clone https://github.com/Murathan-Koseoglu/Smart-Mood-Responsive-Music-Generator.git
+cd Smart-Mood-Responsive-Music-Generator
 python -m pip install -r requirements.txt
+python -m moodytunes
 ```
 
-Start the desktop application:
+Speech and webcam are optional because their libraries are large:
 
 ```bash
-python SMRG_Music.py
+python -m pip install -r requirements-voice.txt
+python -m pip install -r requirements-webcam.txt
 ```
 
-VLC must be installed and accessible to the Python bindings. The speech feature relies on access to Google's external transcription service; YouTube playlist retrieval and playback depend on third-party availability. Package versions in `requirements.txt` reflect the original project's documented environment and have not been validated against every current operating system.
+**Tests:** `python -m pip install -r requirements-dev.txt`, then `python -m pytest`
 
-## Scope and Limitations
+## Code
 
-This is a **desktop software prototype**, not an emotion-diagnosis or therapeutic system.
+| Module | Purpose |
+| --- | --- |
+| [`mood.py`](moodytunes/mood.py) | Text to mood |
+| [`detectors.py`](moodytunes/detectors.py) | Webcam and microphone input |
+| [`playlists.py`](moodytunes/playlists.py) | Playlists and audio streams from YouTube |
+| [`player.py`](moodytunes/player.py) | VLC playback |
+| [`app.py`](moodytunes/app.py) | Window, background work and song control |
 
-- Mood classification uses predefined categories, heuristics, and a pretrained facial-expression detector; it has **not** been validated as a reliable measure of a user's emotional state.
-- Facial detection selects a mood when a recognized expression is encountered; it is **not** a continuous, validated emotion-tracking system.
-- Music playback depends on external YouTube playlist URLs, the availability of stream formats, and the installed VLC environment.
-- Speech transcription is performed through an external service, and microphone/webcam permissions are required for those modes.
-- Background threads interact with GUI controls; additional thread-safe event handling and failure reporting would be needed for production use.
-- No accuracy, performance, or user-study metrics are claimed.
+## Privacy and limits
 
-**Project type:** Python desktop application / multimodal interaction prototype.
+- **Microphone:** the recording is sent to Google's speech recognition service.
+  **Webcam:** pictures are analyzed on your computer and not stored.
+- The mood is a guess from keywords or a facial expression. It has not been validated and is not a
+  statement about anyone's mental state.
+- Text input understands English only. A word such as "blue" counts as sad even when it means the color.
+- Playback depends on YouTube. If songs stop loading, update yt-dlp: `python -m pip install -U yt-dlp`.
+- The automated tests use fakes for YouTube, VLC, webcam and microphone.
+
+Released under the [MIT License](LICENSE).

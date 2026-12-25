@@ -1,12 +1,5 @@
-# Versions documented for the original Python 3.10 project environment.
-# Actual installation may require platform-specific dependencies.
-customtkinter==5.2.1
-textblob==0.17.1
-yt-dlp==2024.4.9
-python-vlc==3.0.18122
-opencv-python==4.9.0.80
-fer==22.4.0
-SpeechRecognition==3.10.1
-PyAudio==0.2.13
-moviepy==1.0.3
-tensorflow==2.10.0
+# Text and manual mood selection, playlists and playback. Python 3.10+.
+customtkinter>=5.2.2
+textblob>=0.17.1
+yt-dlp  # not pinned: YouTube changes often, and only current versions keep working
+python-vlc>=3.0.18122  # also needs VLC Media Player itself

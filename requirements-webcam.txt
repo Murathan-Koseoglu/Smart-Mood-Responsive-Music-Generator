@@ -1,0 +1,6 @@
+# Optional: webcam input. Large download (TensorFlow and PyTorch).
+# Tested with Python 3.12 on Windows.
+fer==25.10.1
+tensorflow>=2.16
+moviepy<2       # fer imports moviepy.editor, which version 2 removed
+setuptools<81   # fer needs pkg_resources, which newer versions removed
