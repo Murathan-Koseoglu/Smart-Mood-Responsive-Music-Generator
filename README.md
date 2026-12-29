@@ -80,4 +80,8 @@ python -m pip install -r requirements-webcam.txt
 - Playback depends on YouTube. If songs stop loading, update yt-dlp: `python -m pip install -U yt-dlp`.
 - The automated tests use fakes for YouTube, VLC, webcam and microphone.
 
+## Context
+
+Academic project for the course *Innovation and Project Management* in Industrial Engineering at Hochschule Bielefeld (HSBI),
+summer semester 2025.
 Released under the [MIT License](LICENSE).
