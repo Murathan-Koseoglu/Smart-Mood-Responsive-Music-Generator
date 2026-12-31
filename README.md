@@ -1,9 +1,5 @@
 # Smart Mood-Responsive Music Generator
 
-[![tests](https://github.com/Murathan-Koseoglu/Smart-Mood-Responsive-Music-Generator/actions/workflows/tests.yml/badge.svg)](https://github.com/Murathan-Koseoglu/Smart-Mood-Responsive-Music-Generator/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
 **MoodyTunes** is a desktop app that plays music to match your mood. Describe how you feel in your own
 words, say it aloud, look into the webcam or pick a mood yourself. The app maps the input to one of seven
 moods and plays a matching YouTube playlist. It selects existing music and does not compose new songs.
